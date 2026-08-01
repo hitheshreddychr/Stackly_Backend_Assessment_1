@@ -7,14 +7,12 @@ from pydantic import BaseModel
 
 # User Registration Schema - Validates the request body for user registration.
 class UserCreate(BaseModel):
-
     username: str
     email: str
     password: str
 
 
-# User Login Schema - Validates the request body for user authentication.
+# User Login Schema - This schema is used when an existing user logs into the application. The user can enter either their username or email along with their password.
 class UserLogin(BaseModel):
-
-    email: str
+    username_or_email: str
     password: str

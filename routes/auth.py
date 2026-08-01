@@ -5,6 +5,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+from sqlalchemy import or_
 
 from core.database import get_db
 from core.security import (
@@ -62,9 +63,13 @@ def login_user(
     db: Session = Depends(get_db)
 ):
 
+# Search for the user using either the username or the email.
     existing_user = db.query(User).filter(
-        User.email == user.email
-    ).first()
+        or_(
+            User.username == user.username_or_email,
+            User.email == user.username_or_email
+            )
+            ).first()
 
     if not existing_user:
         return {
@@ -104,14 +109,18 @@ def login_for_access_token(
     db: Session = Depends(get_db)
 ):
 
+# Search for the user using either the username or the email.
     existing_user = db.query(User).filter(
-        User.email == form_data.username
-    ).first()
+        or_(
+            User.username == form_data.username,
+            User.email == form_data.username
+            )
+            ).first()
 
     if not existing_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password"
+            detail="Incorrect username/email or password"
         )
 
     if not verify_password(
